@@ -1,45 +1,28 @@
-# SER-Baseline-Reproduction
-Assignment 02: Reproduction of Chowdhury et al. (2025) Lightweight SER Ensemble
-# Speech Emotion Recognition Baseline Reproduction
+# Speech Emotion Recognition — Baseline & Improved (Assignments 02 & 03)
 
-This repository contains the reproduction of the baseline model proposed by **Chowdhury, Ramanna & Kotecha (2025)** for Speech Emotion Recognition using a lightweight 1D CNN and CNN-BiLSTM ensemble with hand-crafted features.
+## Assignment 02 — Baseline Reproduction
+Reproduces Chowdhury, Ramanna & Kotecha (2025), Scientific Reports 15:11824.
+- 1D CNN + CNN-BiLSTM ensemble on hand-crafted features (ZCR, RMSE, Chroma, MFCC).
+- Result (random split): **64.58% accuracy**, Macro-F1 0.6223, AUC-ROC 0.9273.
 
-## 1. Setup Instructions
-1. Clone this repository to your local machine or open it in Google Colab.
-2. Install the required dependencies:
-   ```bash
-   pip install -r requirements.txt
-# Speech Emotion Recognition Baseline Reproduction
+## Assignment 03 — Proposed Improvement
+Two changes:
+1. **Speaker-independent 5-fold GroupKFold** (grouping by RAVDESS actor ID) — removes speaker leakage.
+2. **Frozen Wav2Vec 2.0 base embeddings** (768-d) + MLP classifier — restores temporal/contextual information lost by averaging.
 
-This repository contains the reproduction of the baseline model proposed by **Chowdhury, Ramanna & Kotecha (2025)** for Speech Emotion Recognition. The model uses a lightweight ensemble (1D CNN and CNN-BiLSTM) trained on hand-crafted acoustic features (ZCR, RMSE, Chroma STFT, MFCC).
+## How to run
+### Baseline (Assignment 02)
+Open `assignment02/baseline_1dcnn_bilstm.ipynb` in Colab and run all cells.
 
-## 1. Setup & Dataset Instructions
-1. Open the provided Jupyter Notebook (`SER_Baseline_Reproduction.ipynb`) in Google Colab.
-2. Ensure the runtime is set to GPU (Runtime > Change runtime type > T4 GPU).
-3. The first cell in the notebook automatically installs the required dependencies and downloads the **RAVDESS** dataset directly from Kaggle.
+### Strict baseline (GroupKFold, same 1D features)
+Run `assignment03/strict_baseline_groupkfold.py`
 
-*Note: The raw audio dataset is not uploaded to this repository due to size limits. The notebook handles the download automatically.*
+### Improved model
+1. Run `assignment03/extract_wav2vec2_embeddings.py` (saves `wav2vec2_embeddings.npy` + `labels.npy` + `actors.npy`).
+2. Open `assignment03/improved_wav2vec2_groupkfold.ipynb` and run all cells.
 
-## 2. Model Architecture Summary
-*   **Feature Extraction:** 2.5s window, 0.6s offset. Extracts ZCR, RMSE, 12 Chroma bins, and 20 MFCCs (34 features total per clip).
-*   **Model 1 (1D CNN):** 3 Convolutional blocks with BatchNormalization, MaxPooling, and Dropout. Flattened and passed to Dense layers.
-*   **Model 2 (CNN-BiLSTM):** The same 3 Convolutional blocks, followed by a Bidirectional LSTM layer.
-*   **Ensemble:** The final prediction is the probability average of Model 1 and Model 2.
-*   **Training:** Adam optimizer (lr=0.0005), Categorical Crossentropy, Batch size 32, Early Stopping (patience=15).
+## Dataset
+RAVDESS (Livingstone & Russo, 2018) — 1,440 speech-only WAV files, 24 actors, 8 emotion classes.
+Download: https://zenodo.org/record/1188976
 
-## 3. Results & Comparison
-
-The models were trained on a random 80/10/10 split of the RAVDESS dataset (1,440 samples).
-
-| Evaluation Metric | Original Paper (Best Reported) | Reproduced Model (Our Run) | Notes |
-| :--- | :--- | :--- | :--- |
-| **Accuracy** | 98.66% (CREMA-D) | **64.58%** | The original paper likely suffered from speaker overlap in train/test splits, inflating accuracy. Our reproduction used a strict split. |
-| **Macro F1** | Not aggregated | **0.6223** | |
-| **AUC-ROC** | Not aggregated | **0.9273** | High AUC indicates strong class separability. |
-
-**Visualizations:**
-![Training Curves](training_curves.png)
-![Confusion Matrix](confusion_matrix.png)
-
-## 4. Citation
-Chowdhury, J.H., Ramanna, S. & Kotecha, K. Speech emotion recognition with light weight deep neural ensemble model using hand crafted features. *Sci Rep* **15**, 11824 (2025). https://doi.org/10.1038/s41598-025-95734-z
+## Dependencies

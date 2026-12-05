@@ -26,3 +26,16 @@ RAVDESS (Livingstone & Russo, 2018) — 1,440 speech-only WAV files, 24 actors, 
 Download: https://zenodo.org/record/1188976
 
 ## Dependencies
+tensorflow>=2.12
+torch>=2.0
+transformers>=4.35
+librosa>=0.10
+scikit-learn>=1.3
+numpy
+pandas
+matplotlib
+seaborn
+
+
+## Reproducibility note
+The GroupKFold splits are deterministic (`GroupKFold(n_splits=5)` on actor IDs). Wav2Vec 2.0 weights are frozen (`facebook/wav2vec2-base`, not fine-tuned). All randomness seeded with `SEED=42`.
